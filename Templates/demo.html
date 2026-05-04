@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Try-On Demo - SmartShoot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --dark-color: #012A3E;
+            --light-color: #f8f9fa;
+            --accent-color: #8338ec;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+        
+        header {
+            background-color: var(--dark-color);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        nav ul li {
+            margin-left: 30px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin: 30px 0;
+            color: var(--dark-color);
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .page-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--secondary-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .frame-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .frame, .frame-center {
+            flex: 0 0 calc(33.333% - 30px);
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+        
+        .frame:hover, .frame-center:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .frame h3, .frame-center h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        .frame img, .frame-center img {
+            width: 192px;
+            height: 256px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .frame:hover img, .frame-center:hover img {
+            transform: scale(1.03);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2a75f3;
+            border-color: #2a75f3;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(42, 117, 243, 0.3);
+        }
+        
+        .btn-danger {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #e0005f;
+            border-color: #e0005f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(224, 0, 95, 0.3);
+        }
+        
+        .btn-success {
+            background-color: #20c997;
+            border-color: #20c997;
+        }
+        
+        .btn-success:hover {
+            background-color: #1cb384;
+            border-color: #1cb384;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(28, 179, 132, 0.3);
+        }
+        
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px dashed #ced4da;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="file"]:hover {
+            border-color: var(--primary-color);
+            background-color: #e9ecef;
+        }
+        
+        .loading-animation {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            margin: 20px auto;
+        }
+        
+        .loading-animation:after {
+            content: " ";
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin: 8px;
+            border-radius: 50%;
+            border: 6px solid var(--primary-color);
+            border-color: var(--primary-color) transparent var(--primary-color) transparent;
+            animation: loading-animation 1.2s linear infinite;
+        }
+        
+        @keyframes loading-animation {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+            gap: 20px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 60px;
+        }
+        
+        @media (max-width: 992px) {
+            .frame, .frame-center {
+                flex: 0 0 calc(50% - 30px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .frame, .frame-center {
+                flex: 0 0 100%;
+            }
+            
+            nav ul li {
+                margin-left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-tshirt"></i> SmartShoot
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('try_now') }}">Try Now</a></li>
+                    <li><a href="{{ url_for('customization') }}">Customization</a></li>
+                    <li><a href="{{ url_for('demo') }}" class="active">Demo</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">Virtual Try-On Demo</h1>
+        <p class="text-center">Experience our AI-powered clothing transformation technology. Upload your images and see the magic happen!</p>
+        
+        <div class="frame-container">
+            <!-- First Frame: Human Image -->
+            <div class="frame">
+                <h3><i class="fas fa-user"></i> Upload Human Image</h3>
+                <img id="uploadFrameHuman" src="{{ url_for('static', filename='images/human.jpg') }}" alt="Uploaded Human Image">
+                <input type="file" id="imageUploadHuman" accept="image/*">
+            </div>
+            
+            <!-- Second Frame: Cloth Image -->
+            <div class="frame">
+                <h3><i class="fas fa-tshirt"></i> Upload Cloth Image</h3>
+                <img id="uploadFrameCloth" src="{{ url_for('static', filename='images/cloth.jpg') }}" alt="Uploaded Cloth Image">
+                <input type="file" id="imageUploadCloth" accept="image/*">
+            </div>
+
+            <!-- Third Frame: Processed Cloth Mask Image -->
+            <div class="frame-center">
+                <h3><i class="fas fa-crop-alt"></i> Processed Cloth Mask</h3>
+                <img id="clothOutputFrame" src="{{ url_for('static', filename='images/cloth.jpg') }}" alt="Processed Cloth Mask">
+                <div id="loadingClothAnimation" class="loading-animation" style="display:none;"></div>
+                <button id="clothDownloadButton" class="btn btn-success" style="display:none;" onclick="downloadClothImage()">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+
+            <!-- Fourth Frame: Processed Human Mask Image -->
+            <div class="frame-center">
+                <h3><i class="fas fa-mask"></i> Processed Human Mask</h3>
+                <img id="humanOutputFrame" src="{{ url_for('static', filename='images/human.jpg') }}" alt="Processed Human Mask">
+                <div id="loadingHumanAnimation" class="loading-animation" style="display:none;"></div>
+                <button id="humanDownloadButton" class="btn btn-success" style="display:none;" onclick="downloadHumanImage()">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+            
+            <!-- Fifth Frame: Parsed Human Image -->
+            <div class="frame-center">
+                <h3><i class="fas fa-vector-square"></i> Parsed Human Image</h3>
+                <img id="parsedHumanFrame" src="{{ url_for('static', filename='images/human.jpg') }}" alt="Parsed Human Image">
+                <div id="loadingParsedHumanAnimation" class="loading-animation" style="display:none;"></div>
+            </div>
+
+            <!-- Sixth Frame: Virtual Try-On Result -->
+            <div class="frame-center">
+                <h3><i class="fas fa-magic"></i> Virtual Try-On Result</h3>
+                <img id="tryOnResultFrame" src="{{ url_for('static', filename='images/tryon.jpg') }}" alt="Virtual Try-On Result">
+                <div id="loadingTryOnAnimation" class="loading-animation" style="display:none;"></div>
+                <button id="tryOnDownloadButton" class="btn btn-success" style="display:none;" onclick="downloadTryOnImage()">
+                    <i class="fas fa-download"></i> Download Result
+                </button>
+            </div>
+        </div>
+
+        <!-- Process Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="processImages()">
+                <i class="fas fa-cogs"></i> Process Images
+            </button>
+            <button class="btn btn-danger" onclick="runVirtualTryOn()">
+                <i class="fas fa-magic"></i> Run Virtual Try-On
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 SmartShoot. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let humanImageFile = null;
+        let clothImageFile = null;
+
+        // Upload Human Image
+        document.getElementById('imageUploadHuman').addEventListener('change', function() {
+            const file = this.files[0];
+            humanImageFile = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('uploadFrameHuman').src = e.target.result;
+            }
+            if (file) {
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Upload Cloth Image
+        document.getElementById('imageUploadCloth').addEventListener('change', function() {
+            const file = this.files[0];
+            clothImageFile = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('uploadFrameCloth').src = e.target.result;
+            }
+            if (file) {
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function processImages() {
+            if (!clothImageFile || !humanImageFile) {
+                alert('Please upload both Cloth and Human images.');
+                return;
+            }
+
+            // Process Cloth Image
+            const formDataCloth = new FormData();
+            formDataCloth.append('clothImage', clothImageFile);
+
+            const outputFrameCloth = document.getElementById('clothOutputFrame');
+            const loadingAnimationCloth = document.getElementById('loadingClothAnimation');
+            const downloadButtonCloth = document.getElementById('clothDownloadButton');
+
+            loadingAnimationCloth.style.display = 'block';
+            outputFrameCloth.style.display = 'none';
+            downloadButtonCloth.style.display = 'none';
+
+            fetch('/upload_cloth', {
+                method: 'POST',
+                body: formDataCloth
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                outputFrameCloth.src = url;
+
+                loadingAnimationCloth.style.display = 'none';
+                outputFrameCloth.style.display = 'block';
+                downloadButtonCloth.style.display = 'block';
+
+                // Process Human Image after Cloth image
+                const formDataHuman = new FormData();
+                formDataHuman.append('humanImage', humanImageFile);
+
+                const outputFrameHuman = document.getElementById('humanOutputFrame');
+                const loadingAnimationHuman = document.getElementById('loadingHumanAnimation');
+                const downloadButtonHuman = document.getElementById('humanDownloadButton');
+
+                loadingAnimationHuman.style.display = 'block';
+                outputFrameHuman.style.display = 'none';
+                downloadButtonHuman.style.display = 'none';
+
+                return fetch('/upload_human', {
+                    method: 'POST',
+                    body: formDataHuman
+                });
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                const outputFrameHuman = document.getElementById('humanOutputFrame');
+                outputFrameHuman.src = url;
+
+                const loadingAnimationHuman = document.getElementById('loadingHumanAnimation');
+                const downloadButtonHuman = document.getElementById('humanDownloadButton');
+
+                loadingAnimationHuman.style.display = 'none';
+                outputFrameHuman.style.display = 'block';
+                downloadButtonHuman.style.display = 'block';
+
+                // Parse Human Image
+                const formDataHuman = new FormData();
+                formDataHuman.append('humanImage', humanImageFile);
+                const loadingAnimationParsedHuman = document.getElementById('loadingParsedHumanAnimation');
+                const parsedHumanFrame = document.getElementById('parsedHumanFrame');
+
+                loadingAnimationParsedHuman.style.display = 'block';
+                parsedHumanFrame.style.display = 'none';
+
+                return fetch('/parse_human', {
+                    method: 'POST',
+                    body: formDataHuman
+                });
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                const parsedHumanFrame = document.getElementById('parsedHumanFrame');
+                parsedHumanFrame.src = url;
+
+                const loadingAnimationParsedHuman = document.getElementById('loadingParsedHumanAnimation');
+
+                loadingAnimationParsedHuman.style.display = 'none';
+                parsedHumanFrame.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to process the images.');
+            });
+        }
+
+        function downloadHumanImage() {
+            const image = document.getElementById('humanOutputFrame');
+            const link = document.createElement('a');
+            link.href = image.src;
+            link.download = 'human_mask.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadClothImage() {
+            const image = document.getElementById('clothOutputFrame');
+            const link = document.createElement('a');
+            link.href = image.src;
+            link.download = 'cloth_mask.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        function downloadTryOnImage() {
+            const image = document.getElementById('tryOnResultFrame');
+            const link = document.createElement('a');
+            link.href = image.src;
+            link.download = 'virtual_try_on_result.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        function runVirtualTryOn() {
+            if (!clothImageFile || !humanImageFile) {
+                alert('Please upload both Cloth and Human images.');
+                return;
+            }
+            
+            // Prepare form data with both images
+            const formData = new FormData();
+            formData.append('clothImage', clothImageFile);
+            formData.append('humanImage', humanImageFile);
+            
+            const tryOnResultFrame = document.getElementById('tryOnResultFrame');
+            const loadingAnimation = document.getElementById('loadingTryOnAnimation');
+            const downloadButton = document.getElementById('tryOnDownloadButton');
+            
+            // Show loading animation
+            loadingAnimation.style.display = 'block';
+            tryOnResultFrame.style.display = 'none';
+            downloadButton.style.display = 'none';
+            
+            // Call the virtual try-on endpoint
+            fetch('/run_virtual_try_on', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok: ' + response.statusText);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                tryOnResultFrame.src = url;
+                
+                // Hide loading animation and show result
+                loadingAnimation.style.display = 'none';
+                tryOnResultFrame.style.display = 'block';
+                downloadButton.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to process the virtual try-on. Error: ' + error.message);
+                loadingAnimation.style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html>

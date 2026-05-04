@@ -1,0 +1,48 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+
+# Virtual environments
+venv/
+env/
+fypenv/
+.venv/
+
+# Large archives (GitHub file limit ~100 MB)
+*.rar
+*.zip
+*.7z
+
+# Runtime / generated
+*.log
+outputs/
+output/
+results/
+model_cache/
+
+# Local env files
+.env
+.env.*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Duplicate local env (folder named fyp)
+fyp/
+
+# GmmTom / ImgParse bulky artifacts — restore checkpoints & datasets separately
+GmmTom/checkpoints/
+GmmTom/tensorboard/
+GmmTom/data/
+ImgParse/checkpoint/
+
+# Large ML / Keras weights (GitHub 100 MB limit)
+*.keras
+files/*.h5
+files/*.pth
+files/*.pt

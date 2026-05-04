@@ -1,0 +1,288 @@
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+header {
+  background-color: #012A3E; /* Header background */
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed; /* Keep the header fixed at the top */
+  top: 0; /* Position it at the top */
+  left: 0; /* Position it to the left edge */
+  width: 100%; /* Make it span the full width of the viewport */
+  z-index: 1000; /* Ensure it appears above other content */
+}
+
+
+.logo {
+  text-decoration-line: none;
+  color: white;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
+nav a {
+  color: #fff; /* White text for links */
+  text-decoration: none;
+  padding: 8px 16px;
+  transition: background-color 0.3s;
+}
+
+nav a:hover {
+  background-color: #FF4500; /* Darker background on hover */
+  border-radius: 4px; /* Rounded corners */
+}
+
+body {
+  line-height: 1.6;
+  color: #333;
+  background-color: #f4f4f4; /* Light background */
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+h1, h2 {
+  margin-bottom: 20px;
+  color: #FF4500;
+}
+
+h3 {
+  margin-bottom: 20px;
+  color: #0e2b3d;
+}
+
+
+/* Hero Section */
+.hero {
+  background: url('bg.webp') no-repeat center center/cover;
+  background-attachment: fixed; /* This keeps the background static */
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  position: relative; /* To ensure the content scrolls over it */
+  z-index: 1;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.1); /* Optional dark overlay */
+  z-index: -1; /* Ensure the background image is beneath the content */
+}
+
+/* General Page Content */
+.content {
+  position: relative;
+  z-index: 2; /* Make sure this content scrolls on top of the hero image */
+  padding: 50px;
+  background-color: white; /* Background for content after hero section */
+}
+
+
+.hero h1 {
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  font-size: 1.5rem;
+  margin-bottom: 30px;
+}
+
+.cta-btn, .cta-secondary {
+  padding: 10px 20px;
+  margin: 10px;
+  background-color: #ff7a59;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.cta-secondary {
+  background-color: #333;
+}
+
+/* Animation for How It Works Section */
+@keyframes fadeInUp {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* How It Works Section */
+.how-it-works {
+  padding: 50px 0;
+  background: #f4f4f4; /* White background for a clean look */
+  text-align: center;
+}
+
+.steps-container {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.step {
+  width: 220px;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  animation: fadeInUp 0.6s ease-in-out;
+  
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.step:hover {
+  transform: translateY(-10px);
+  
+  box-shadow: 0 8px 16px rgba(14, 43, 61, 0.5);
+}
+
+.step img {
+  width: 50px;
+  margin-bottom: 15px;
+}
+
+
+.step h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+.step h3:hover {
+  color: #FF4500;
+}
+
+.step p {
+  font-size: 0.9rem;
+  color: #012A3E;
+}
+
+/* Featured Outfits Section */
+.featured-outfits {
+  padding: 50px 0;
+  text-align: center;
+  background-color: #fff;
+}
+
+.outfits-container {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.outfit-item {
+  position: relative;
+  width: 280px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.outfit-item:hover {
+  transform: translateY(-10px); /* Lift up on hover */
+  box-shadow: 0 8px 16px rgba(14, 43, 61, 0.5);
+}
+
+.outfit-item img {
+  width: 100%;
+}
+
+.try-on-btn {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  background-color: #FF4500;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.outfit-item:hover .try-on-btn {
+  opacity: 1; /* Button becomes visible on hover */
+}
+
+/* Testimonials Section */
+.testimonials {
+  padding: 50px 0;
+  background-color: #f4f4f4;
+  text-align: center;
+}
+
+.testimonials-container {
+  display: flex;
+  justify-content: space-around;
+  gap: 20px;
+}
+
+.testimonial-item {
+  width: 300px;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  animation: fadeInUp 0.6s ease-in-out;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.testimonial-item:hover {
+  transform: translateY(-10px); /* Lift up on hover */
+  box-shadow: 0 8px 16px rgba(14, 43, 61, 0.5);
+  background: #012A3E;
+ 
+}
+
+.testimonial-item p {
+  font-size: 1rem;
+  margin-bottom: 20px;
+  color: #FF4500;
+}
+
+.testimonial-item img {
+  width: 50px;
+  border-radius: 50%;
+  margin-top: 15px;
+}
+
+/* Footer Section */
+footer {
+  background-color: #012A3E; /* Footer background */
+  color: #fff; /* Footer text color */
+  text-align: center;
+  padding: 10px;
+}

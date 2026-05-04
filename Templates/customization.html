@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customize Your Try-On - SmartShoot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --dark-color: #012A3E;
+            --light-color: #f8f9fa;
+            --accent-color: #8338ec;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+        
+        header {
+            background-color: var(--dark-color);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        nav ul li {
+            margin-left: 30px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin: 30px 0;
+            color: var(--dark-color);
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .page-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--secondary-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .customization-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 50px 0;
+        }
+        
+        .image-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            height: 500px;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #product-image {
+            width: 192px;
+            height: 256px;
+            object-fit: contain;
+            transition: all 0.3s ease;
+        }
+        
+        .options-container {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .option-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .option-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .option-section h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-section h3 i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .image-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .image-option {
+            width: 100%;
+            height: 100px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .image-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+        
+        .image-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .image-option:hover img {
+            transform: scale(1.1);
+        }
+        
+        .image-option.active {
+            border: 3px solid var(--secondary-color);
+        }
+        
+        .color-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .color {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .color:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .color.active {
+            border: 3px solid var(--dark-color);
+        }
+        
+        .custom-color-section {
+            margin-top: 20px;
+        }
+        
+        .custom-color-section h4 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+        
+        #custom-color-picker {
+            width: 100%;
+            height: 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .action-button {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .action-button i {
+            margin-right: 8px;
+        }
+        
+        .download-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .download-btn:hover {
+            background-color: #2a75f3;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(42, 117, 243, 0.3);
+        }
+        
+        .reset-btn {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e0005f;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(224, 0, 95, 0.3);
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 60px;
+        }
+        
+        @media (max-width: 768px) {
+            .customization-container {
+                flex-direction: column;
+            }
+            
+            .image-container, .options-container {
+                width: 100%;
+            }
+            
+            nav ul li {
+                margin-left: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-tshirt"></i> SmartShoot
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('try_now') }}">Try Now</a></li>
+                    <li><a href="{{ url_for('customization') }}" class="active">Customization</a></li>
+                    <li><a href="{{ url_for('demo') }}">Demo</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">Customize Your Virtual Try-On</h1>
+        <p class="text-center">Personalize your virtual outfit with different backgrounds and colors to create the perfect look.</p>
+
+        <div class="customization-container">
+            <div class="image-container">
+                <!-- <img id="product-image" src="/get_tryon_image_no_bg" alt="Product Image"> -->
+            </div>
+
+            <div class="options-container">
+                <div class="option-section">
+                    <h3><i class="fas fa-image"></i> Background Images</h3>
+                    <div class="image-options">
+                        <div class="image-option" onclick="setBackgroundImage('{{ url_for('static', filename='images/d2.jpeg') }}')">
+                            <img src="{{ url_for('static', filename='images/d2.jpeg') }}" alt="Background 1">
+                        </div>
+                        <div class="image-option" onclick="setBackgroundImage('{{ url_for('static', filename='images/d3.jpeg') }}')">
+                            <img src="{{ url_for('static', filename='images/d3.jpeg') }}" alt="Background 2">
+                        </div>
+                        <div class="image-option" onclick="setBackgroundImage('{{ url_for('static', filename='images/d4.jpeg') }}')">
+                            <img src="{{ url_for('static', filename='images/d4.jpeg') }}" alt="Background 3">
+                        </div>
+                        <div class="image-option" onclick="setBackgroundImage('{{ url_for('static', filename='images/M2.jpg') }}')">
+                            <img src="{{ url_for('static', filename='images/M2.jpg') }}" alt="Background 4">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="option-section">
+                    <h3><i class="fas fa-palette"></i> Background Colors</h3>
+                    <div class="color-picker">
+                        <div class="color" style="background-color: #A9DDF3;" onclick="setBackgroundColor('#A9DDF3')"></div>
+                        <div class="color" style="background-color: #6BB9E2;" onclick="setBackgroundColor('#6BB9E2')"></div>
+                        <div class="color" style="background-color: #D4AF37;" onclick="setBackgroundColor('#D4AF37')"></div>
+                        <div class="color" style="background-color: #ED702D;" onclick="setBackgroundColor('#ED702D')"></div>
+                        <div class="color" style="background-color: #F5F5F5;" onclick="setBackgroundColor('#F5F5F5')"></div>
+                        <div class="color" style="background-color: #333333;" onclick="setBackgroundColor('#333333')"></div>
+                        <div class="color" style="background-color: #8338ec;" onclick="setBackgroundColor('#8338ec')"></div>
+                        <div class="color" style="background-color: #ff006e;" onclick="setBackgroundColor('#ff006e')"></div>
+                    </div>
+
+                    <div class="custom-color-section">
+                        <h4>Pick a Custom Color</h4>
+                        <input type="color" id="custom-color-picker" value="#ffffff" onchange="setCustomColor()">
+                    </div>
+                </div>
+
+                <div class="option-section">
+                    <h3><i class="fas fa-sliders-h"></i> Adjustments</h3>
+                    <div class="form-group mb-3">
+                        <label for="brightness-slider">Brightness</label>
+                        <input type="range" class="form-range" id="brightness-slider" min="0" max="200" value="100" onchange="adjustBrightness()">
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="contrast-slider">Contrast</label>
+                        <input type="range" class="form-range" id="contrast-slider" min="0" max="200" value="100" onchange="adjustContrast()">
+                    </div>
+                    <div class="form-group">
+                        <label for="saturation-slider">Saturation</label>
+                        <input type="range" class="form-range" id="saturation-slider" min="0" max="200" value="100" onchange="adjustSaturation()">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-button download-btn" onclick="downloadImage()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="action-button reset-btn" onclick="resetCustomization()">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 SmartShoot. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Store original image for reset functionality
+        const originalImage = document.getElementById('product-image').src;
+        let currentBackgroundImage = null;
+        let currentBackgroundColor = null;
+        
+        // Function to load the try-on image
+        function loadTryOnImage() {
+            // Create a new image object to test if the try-on image exists
+            const tryOnImg = new Image();
+            tryOnImg.onload = function() {
+                // If the image loads successfully, update the product image
+                document.getElementById('product-image').src = this.src;
+            };
+            tryOnImg.onerror = function() {
+                // If the image fails to load, keep the default image
+                console.log("Try-on image not found, using default image");
+            };
+            // Set the source to the try-on image path
+            tryOnImg.src = "/get_tryon_image_no_bg";
+        }
+        
+        // Set background image
+        function setBackgroundImage(imageUrl) {
+            const imageContainer = document.querySelector('.image-container');
+            imageContainer.style.backgroundImage = `url('${imageUrl}')`;
+            imageContainer.style.backgroundSize = 'cover';
+            imageContainer.style.backgroundPosition = 'center';
+            imageContainer.style.backgroundColor = ''; // Reset background color
+            
+            // Update current state
+            currentBackgroundImage = imageUrl;
+            currentBackgroundColor = null;
+            
+            // Update active states
+            updateActiveStates('image', imageUrl);
+        }
+        
+        // Set background color
+        function setBackgroundColor(color) {
+            const imageContainer = document.querySelector('.image-container');
+            imageContainer.style.backgroundColor = color;
+            imageContainer.style.backgroundImage = ''; // Reset background image
+            
+            // Update current state
+            currentBackgroundColor = color;
+            currentBackgroundImage = null;
+            
+            // Update active states
+            updateActiveStates('color', color);
+        }
+        
+        // Set custom color
+        function setCustomColor() {
+            const colorPicker = document.getElementById('custom-color-picker');
+            const color = colorPicker.value;
+            setBackgroundColor(color);
+        }
+        
+        // Update active states for UI elements
+        function updateActiveStates(type, value) {
+            if (type === 'image') {
+                // Remove active class from all image options
+                document.querySelectorAll('.image-option').forEach(option => {
+                    option.classList.remove('active');
+                    if (option.querySelector('img').src === value) {
+                        option.classList.add('active');
+                    }
+                });
+                
+                // Remove active class from all color options
+                document.querySelectorAll('.color').forEach(option => {
+                    option.classList.remove('active');
+                });
+            } else if (type === 'color') {
+                // Remove active class from all color options
+                document.querySelectorAll('.color').forEach(option => {
+                    option.classList.remove('active');
+                    if (option.style.backgroundColor === value) {
+                        option.classList.add('active');
+                    }
+                });
+                
+                // Remove active class from all image options
+                document.querySelectorAll('.image-option').forEach(option => {
+                    option.classList.remove('active');
+                });
+            }
+        }
+        
+        // Adjust brightness
+        function adjustBrightness() {
+            const brightnessValue = document.getElementById('brightness-slider').value;
+            applyFilters();
+        }
+        
+        // Adjust contrast
+        function adjustContrast() {
+            const contrastValue = document.getElementById('contrast-slider').value;
+            applyFilters();
+        }
+        
+        // Adjust saturation
+        function adjustSaturation() {
+            const saturationValue = document.getElementById('saturation-slider').value;
+            applyFilters();
+        }
+        
+        // Apply all filters
+        function applyFilters() {
+            const brightnessValue = document.getElementById('brightness-slider').value;
+            const contrastValue = document.getElementById('contrast-slider').value;
+            const saturationValue = document.getElementById('saturation-slider').value;
+            
+            const productImage = document.getElementById('product-image');
+            productImage.style.filter = `brightness(${brightnessValue}%) contrast(${contrastValue}%) saturate(${saturationValue}%)`;
+        }
+        
+        // Reset all customizations
+        function resetCustomization() {
+            // Reset image
+            document.getElementById('product-image').src = originalImage;
+            document.getElementById('product-image').style.filter = 'none';
+            
+            // Reset background
+            const imageContainer = document.querySelector('.image-container');
+            imageContainer.style.backgroundImage = '';
+            imageContainer.style.backgroundColor = '#fff';
+            
+            // Reset sliders
+            document.getElementById('brightness-slider').value = 100;
+            document.getElementById('contrast-slider').value = 100;
+            document.getElementById('saturation-slider').value = 100;
+            
+            // Reset active states
+            document.querySelectorAll('.image-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelectorAll('.color').forEach(option => {
+                option.classList.remove('active');
+            });
+            
+            // Reset current state
+            currentBackgroundImage = null;
+            currentBackgroundColor = null;
+        }
+        
+        // Download customized image
+        function downloadImage() {
+            // Create a canvas to combine the image and background
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Get the image container and product image
+            const imageContainer = document.querySelector('.image-container');
+            const productImage = document.getElementById('product-image');
+            
+            // Set canvas dimensions to match the container
+            canvas.width = imageContainer.offsetWidth;
+            canvas.height = imageContainer.offsetHeight;
+            
+            // Draw background (color or image)
+            if (currentBackgroundColor) {
+                ctx.fillStyle = currentBackgroundColor;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else if (currentBackgroundImage) {
+                const bgImg = new Image();
+                bgImg.onload = function() {
+                    ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+                    drawProductAndDownload();
+                };
+                bgImg.src = currentBackgroundImage;
+                return; // Exit early and let the onload callback handle the rest
+            } else {
+                // Default white background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // Draw the product image
+            drawProductAndDownload();
+            
+            function drawProductAndDownload() {
+                // Get computed style to apply filters
+                const computedStyle = window.getComputedStyle(productImage);
+                const filterStyle = computedStyle.getPropertyValue('filter');
+                
+                // Create a temporary image to apply filters
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    // Calculate position to center the image
+                    const x = (canvas.width - tempImg.width) / 2;
+                    const y = (canvas.height - tempImg.height) / 2;
+                    
+                    // Apply filters if any
+                    if (filterStyle && filterStyle !== 'none') {
+                        ctx.filter = filterStyle;
+                    }
+                    
+                    // Draw the product image
+                    ctx.drawImage(tempImg, x, y);
+                    
+                    // Create download link
+                    const link = document.createElement('a');
+                    link.download = 'customized-outfit.png';
+                    link.href = canvas.toDataURL('image/png');
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                };
+                tempImg.src = productImage.src;
+            }
+        }
+    </script>
+</body>
+
+</html>

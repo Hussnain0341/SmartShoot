@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Try Virtual Clothing Now - SmartShoot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --dark-color: #012A3E;
+            --light-color: #f8f9fa;
+            --accent-color: #8338ec;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+        
+        header {
+            background-color: var(--dark-color);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        nav ul li {
+            margin-left: 30px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin: 30px 0;
+            color: var(--dark-color);
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .page-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--secondary-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .try-on-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 50px 0;
+        }
+        
+        .column {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .column h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .column h2 i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .column h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 30px 0 15px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .column h3 i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        .upload-area {
+            width: 100%;
+            height: 300px;
+            border: 2px dashed #ced4da;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .upload-placeholder {
+            text-align: center;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+        }
+        
+        .upload-placeholder:hover {
+            background-color: rgba(255, 255, 255, 0.9);
+            transform: scale(1.05);
+        }
+        
+        .upload-placeholder p {
+            margin: 0;
+            font-size: 1rem;
+        }
+        
+        .file-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-image:hover {
+            background-color: #e0005f;
+            transform: scale(1.1);
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .gallery-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .try-on-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .try-on-button:hover {
+            background-color: #e0005f;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(224, 0, 95, 0.3);
+        }
+        
+        .try-on-button i {
+            margin-right: 10px;
+        }
+        
+        .result-container {
+            margin-top: 50px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-container h2 {
+            margin-bottom: 30px;
+        }
+        
+        .result-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .download-button {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .download-button:hover {
+            background-color: #2a75f3;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(42, 117, 243, 0.3);
+        }
+        
+        .download-button i {
+            margin-right: 8px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 60px;
+        }
+        
+        @media (max-width: 768px) {
+            .try-on-container {
+                flex-direction: column;
+            }
+            
+            .column {
+                width: 100%;
+            }
+            
+            nav ul li {
+                margin-left: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-tshirt"></i> SmartShoot
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('try_now') }}" class="active">Try Now</a></li>
+                    <li><a href="{{ url_for('customization') }}">Customization</a></li>
+                    <li><a href="{{ url_for('demo') }}">Demo</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">Virtual Try-On Experience</h1>
+        <p class="text-center">Upload your photo and select a garment to see how it looks on you using our AI technology.</p>
+
+        <div class="try-on-container">
+            <div class="column">
+                <h2><i class="fas fa-user"></i> Human Upload Area</h2>
+                <div class="upload-area" id="human-upload-area">
+                    <div class="remove-image" id="remove-human-image">&times;</div>
+                    <label for="human-image-upload" class="upload-placeholder">
+                        <p><i class="fas fa-cloud-upload-alt fa-2x"></i><br>Drag Image here <br><br>- or -<br><br>Click to Upload</p>
+                    </label>
+                    <input type="file" id="human-image-upload" class="file-input" accept="image/*">
+                </div>
+
+                <h3><i class="fas fa-images"></i> Human Gallery</h3>
+                <div class="gallery">
+                    <img src="{{ url_for('static', filename='images/M1.jpg') }}" alt="Human 1" class="gallery-image" onclick="handleGalleryImageClick('human-upload-area', '{{ url_for('static', filename='images/M1.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/M2.jpg') }}" alt="Human 2" class="gallery-image" onclick="handleGalleryImageClick('human-upload-area', '{{ url_for('static', filename='images/M2.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/M3.webp') }}" alt="Human 3" class="gallery-image" onclick="handleGalleryImageClick('human-upload-area', '{{ url_for('static', filename='images/M3.webp') }}')">
+                    <img src="{{ url_for('static', filename='images/M1.jpg') }}" alt="Human 4" class="gallery-image" onclick="handleGalleryImageClick('human-upload-area', '{{ url_for('static', filename='images/M1.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/M2.jpg') }}" alt="Human 5" class="gallery-image" onclick="handleGalleryImageClick('human-upload-area', '{{ url_for('static', filename='images/M2.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/M3.webp') }}" alt="Human 6" class="gallery-image" onclick="handleGalleryImageClick('human-upload-area', '{{ url_for('static', filename='images/M3.webp') }}')">
+                </div>
+            </div>
+
+            <div class="column">
+                <h2><i class="fas fa-tshirt"></i> Cloth Upload Area</h2>
+                <div class="upload-area" id="cloth-upload-area">
+                    <div class="remove-image" id="remove-cloth-image">&times;</div>
+                    <label for="cloth-image-upload" class="upload-placeholder">
+                        <p><i class="fas fa-cloud-upload-alt fa-2x"></i><br>Drag Image here <br><br>- or -<br><br>Click to Upload</p>
+                    </label>
+                    <input type="file" id="cloth-image-upload" class="file-input" accept="image/*">
+                </div>
+
+                <h3><i class="fas fa-images"></i> Cloth Gallery</h3>
+                <div class="gallery">
+                    <img src="{{ url_for('static', filename='images/c1.jpg') }}" alt="Cloth 1" class="gallery-image" onclick="handleGalleryImageClick('cloth-upload-area', '{{ url_for('static', filename='images/c1.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/c2.jpg') }}" alt="Cloth 2" class="gallery-image" onclick="handleGalleryImageClick('cloth-upload-area', '{{ url_for('static', filename='images/c2.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/c3.jpg') }}" alt="Cloth 3" class="gallery-image" onclick="handleGalleryImageClick('cloth-upload-area', '{{ url_for('static', filename='images/c3.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/c1.jpg') }}" alt="Cloth 4" class="gallery-image" onclick="handleGalleryImageClick('cloth-upload-area', '{{ url_for('static', filename='images/c1.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/c2.jpg') }}" alt="Cloth 5" class="gallery-image" onclick="handleGalleryImageClick('cloth-upload-area', '{{ url_for('static', filename='images/c2.jpg') }}')">
+                    <img src="{{ url_for('static', filename='images/c3.jpg') }}" alt="Cloth 6" class="gallery-image" onclick="handleGalleryImageClick('cloth-upload-area', '{{ url_for('static', filename='images/c3.jpg') }}')">
+                </div>
+            </div>
+        </div>
+
+        <button class="try-on-button" id="try-on-button">
+            <i class="fas fa-magic"></i> Start Virtual Try-On
+        </button>
+
+        <div class="result-container" id="result-container">
+            <h2><i class="fas fa-check-circle"></i> Your Virtual Try-On Result</h2>
+            <img src="{{ url_for('static', filename='images/tryon.jpg') }}" alt="Try-On Result" class="result-image" id="result-image">
+            <button class="download-button" id="download-button">
+                <i class="fas fa-download"></i> Download Result
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 SmartShoot. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Handle image upload and display it
+        function handleImageUpload(inputElement, uploadAreaId, removeButtonId) {
+            const uploadArea = document.getElementById(uploadAreaId);
+            const file = inputElement.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    uploadArea.style.backgroundImage = `url(${e.target.result})`;
+                    uploadArea.style.backgroundSize = 'contain'; // Changed to 'contain' for better fitting
+                    uploadArea.style.backgroundRepeat = 'no-repeat'; // Prevent image repetition
+                    uploadArea.style.backgroundPosition = 'center';
+                    document.getElementById(removeButtonId).style.display = 'flex';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Handle gallery image selection
+        function handleGalleryImageClick(uploadAreaId, imageUrl) {
+            const uploadArea = document.getElementById(uploadAreaId);
+            uploadArea.style.backgroundImage = `url(${imageUrl})`;
+            uploadArea.style.backgroundSize = 'contain';
+            uploadArea.style.backgroundRepeat = 'no-repeat';
+            uploadArea.style.backgroundPosition = 'center';
+            
+            // Show remove button
+            const removeButtonId = uploadAreaId === 'human-upload-area' ? 'remove-human-image' : 'remove-cloth-image';
+            document.getElementById(removeButtonId).style.display = 'flex';
+        }
+
+        // Remove uploaded image
+        function removeImage(uploadAreaId, removeButtonId) {
+            const uploadArea = document.getElementById(uploadAreaId);
+            uploadArea.style.backgroundImage = 'none';
+            document.getElementById(removeButtonId).style.display = 'none';
+        }
+
+        // Add event listeners for file inputs
+        document.getElementById('human-image-upload').addEventListener('change', function () {
+            handleImageUpload(this, 'human-upload-area', 'remove-human-image');
+        });
+
+        document.getElementById('cloth-image-upload').addEventListener('change', function () {
+            handleImageUpload(this, 'cloth-upload-area', 'remove-cloth-image');
+        });
+
+        // Add event listeners for remove buttons
+        document.getElementById('remove-human-image').addEventListener('click', function (e) {
+            e.stopPropagation(); // Prevent triggering the upload area click
+            removeImage('human-upload-area', 'remove-human-image');
+        });
+
+        document.getElementById('remove-cloth-image').addEventListener('click', function (e) {
+            e.stopPropagation(); // Prevent triggering the upload area click
+            removeImage('cloth-upload-area', 'remove-cloth-image');
+        });
+
+        // Try-on button functionality
+        document.getElementById('try-on-button').addEventListener('click', function () {
+            const humanUploadArea = document.getElementById('human-upload-area');
+            const clothUploadArea = document.getElementById('cloth-upload-area');
+
+            if (humanUploadArea.style.backgroundImage === 'none' || clothUploadArea.style.backgroundImage === 'none' || 
+                humanUploadArea.style.backgroundImage === '' || clothUploadArea.style.backgroundImage === '') {
+                alert('Please select both a human image and a cloth image before proceeding.');
+                return;
+            }
+
+            // Show loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            this.disabled = true;
+
+            // Create FormData object to send files
+            const formData = new FormData();
+            
+            // Get human image file
+            const humanImageInput = document.getElementById('human-image-upload');
+            if (humanImageInput.files.length > 0) {
+                formData.append('humanImage', humanImageInput.files[0]);
+            } else {
+                // If using gallery image, fetch it and convert to blob
+                const humanImageUrl = humanUploadArea.style.backgroundImage.replace(/url\(['"](.+)['"]\)/, '$1');
+                fetch(humanImageUrl)
+                    .then(response => response.blob())
+                    .then(blob => {
+                        formData.append('humanImage', blob, 'human_image.jpg');
+                        
+                        // Now get cloth image
+                        const clothImageInput = document.getElementById('cloth-image-upload');
+                        if (clothImageInput.files.length > 0) {
+                            formData.append('clothImage', clothImageInput.files[0]);
+                            sendTryOnRequest(formData);
+                        } else {
+                            // If using gallery image, fetch it and convert to blob
+                            const clothImageUrl = clothUploadArea.style.backgroundImage.replace(/url\(['"](.+)['"]\)/, '$1');
+                            fetch(clothImageUrl)
+                                .then(response => response.blob())
+                                .then(blob => {
+                                    formData.append('clothImage', blob, 'cloth_image.jpg');
+                                    sendTryOnRequest(formData);
+                                });
+                        }
+                    });
+                return;
+            }
+            
+            // Get cloth image file
+            const clothImageInput = document.getElementById('cloth-image-upload');
+            if (clothImageInput.files.length > 0) {
+                formData.append('clothImage', clothImageInput.files[0]);
+            } else {
+                // If using gallery image, fetch it and convert to blob
+                const clothImageUrl = clothUploadArea.style.backgroundImage.replace(/url\(['"](.+)['"]\)/, '$1');
+                fetch(clothImageUrl)
+                    .then(response => response.blob())
+                    .then(blob => {
+                        formData.append('clothImage', blob, 'cloth_image.jpg');
+                        sendTryOnRequest(formData);
+                    });
+                return;
+            }
+            
+            // If both files are from input, send request directly
+            sendTryOnRequest(formData);
+        });
+        
+        // Function to send the try-on request
+        function sendTryOnRequest(formData) {
+            // Send request to server
+            fetch('/run_virtual_try_on', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                // Update result image with the response
+                const resultImage = document.getElementById('result-image');
+                resultImage.src = URL.createObjectURL(blob);
+                
+                // Show result container
+                document.getElementById('result-container').style.display = 'block';
+                
+                // Reset button
+                const tryOnButton = document.getElementById('try-on-button');
+                tryOnButton.innerHTML = '<i class="fas fa-magic"></i> Start Virtual Try-On';
+                tryOnButton.disabled = false;
+                
+                // Scroll to result
+                document.getElementById('result-container').scrollIntoView({ behavior: 'smooth' });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred during the virtual try-on process. Please try again.');
+                
+                // Reset button
+                const tryOnButton = document.getElementById('try-on-button');
+                tryOnButton.innerHTML = '<i class="fas fa-magic"></i> Start Virtual Try-On';
+                tryOnButton.disabled = false;
+            });
+        }
+
+        // Download button functionality
+        document.getElementById('download-button').addEventListener('click', function () {
+            const image = document.getElementById('result-image');
+            const link = document.createElement('a');
+            link.href = image.src;
+            link.download = 'virtual_try_on_result.jpg';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    </script>
+</body>
+
+</html>

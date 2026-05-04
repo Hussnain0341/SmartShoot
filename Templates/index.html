@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outfit Anyone AI Clothes Changer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --dark-color: #012A3E;
+            --light-color: #f8f9fa;
+            --accent-color: #8338ec;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: var(--dark-color);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        nav ul li {
+            margin-left: 30px;
+        }
+        
+        nav {
+            margin-left: auto;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(1, 42, 62, 0.8), rgba(1, 42, 62, 0.8)), url("{{ url_for('static', filename='images/bg.webp') }}");
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 180px 0 100px;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #e0005f;
+            border-color: #e0005f;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 30px;
+            margin-left: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: white;
+            color: var(--dark-color);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        section {
+            padding: 80px 0;
+        }
+        
+        section h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            color: var(--dark-color);
+            position: relative;
+        }
+        
+        section h2:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--secondary-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .how-it-works {
+            background-color: white;
+        }
+        
+        .steps-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .step {
+            flex: 0 0 calc(20% - 30px);
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .step:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .step img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .step:hover img {
+            transform: scale(1.1);
+        }
+        
+        .step h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        .step p {
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        .featured-outfits {
+            background-color: #f9f9f9;
+        }
+        
+        .outfits-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .outfit-item {
+            flex: 0 0 calc(33.333% - 30px);
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .outfit-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .outfit-item img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+        
+        .outfit-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .try-on-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .outfit-item:hover .try-on-btn {
+            opacity: 1;
+            bottom: 30px;
+        }
+        
+        .try-on-btn:hover {
+            background-color: var(--dark-color);
+        }
+        
+        .testimonials {
+            background-color: white;
+            text-align: center;
+        }
+        
+        .testimonials h2 {
+            margin-bottom: 40px;
+        }
+        
+        .testimonials-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .testimonial-item {
+            flex: 0 0 calc(50% - 20px);
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .testimonial-item p {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 20px;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .testimonial-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary-color);
+        }
+        
+        .features {
+            background-color: #f9f9f9;
+        }
+        
+        .features-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .feature-item {
+            flex: 0 0 calc(33.333% - 30px);
+            background-color: white;
+            border-radius: 10px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .feature-item h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        .feature-item p {
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        .cta {
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            text-align: center;
+            padding: 100px 0;
+        }
+        
+        .cta h2 {
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .cta h2:after {
+            background: white;
+        }
+        
+        .cta p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            opacity: 0.9;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 60px 0 20px;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-section h3:after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--secondary-color);
+        }
+        
+        .footer-section p, .footer-section ul {
+            opacity: 0.8;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-section ul li a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-section ul li a:hover {
+            color: var(--secondary-color);
+            padding-left: 5px;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-icons a {
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .social-icons a:hover {
+            color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 40px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 992px) {
+            .step {
+                flex: 0 0 calc(33.333% - 30px);
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .step {
+                flex: 0 0 calc(50% - 30px);
+            }
+            
+            .outfit-item, .feature-item {
+                flex: 0 0 calc(50% - 30px);
+            }
+            
+            .testimonials-container {
+                flex-direction: column;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .btn-secondary {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .step, .outfit-item, .feature-item {
+                flex: 0 0 100%;
+            }
+            
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-tshirt"></i> SmartShoot
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('index') }}" class="active">Home</a></li>
+                    <li><a href="{{ url_for('try_now') }}">Try Now</a></li>
+                    <li><a href="{{ url_for('customization') }}">Customization</a></li>
+                    <li><a href="{{ url_for('demo') }}">Demo</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Transform Your Look with AI</h1>
+            <p>Experience the future of fashion with our AI-powered virtual try-on technology. See how clothes look on you without physically trying them on.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('try_now') }}" class="btn btn-primary">Try It Now</a>
+                <a href="{{ url_for('demo') }}" class="btn btn-secondary">View Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2>Why Choose Our Virtual Try-On</h2>
+            <div class="features-container">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Instant Results</h3>
+                    <p>See how clothes look on you in seconds with our advanced AI technology.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3>Realistic Visualization</h3>
+                    <p>Our AI creates highly realistic visualizations that show accurate fit and style.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Use Anywhere</h3>
+                    <p>Try on clothes from anywhere using your phone, tablet, or computer.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="container">
+            <h2>How It Works</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <img src="{{ url_for('static', filename='images/upload-icon.png') }}" alt="Upload Image">
+                    <h3>Upload Your Photo</h3>
+                    <p>Choose a photo of yourself or select a model to begin.</p>
+                </div>
+                <div class="step">
+                    <img src="{{ url_for('static', filename='images/select.png') }}" alt="Select Outfit">
+                    <h3>Select Outfit</h3>
+                    <p>Browse through styles and pick what you want to try on.</p>
+                </div>
+                <div class="step">
+                    <img src="{{ url_for('static', filename='images/bot.png') }}" alt="AI Processing">
+                    <h3>AI Processing</h3>
+                    <p>Our AI analyzes your photo and the selected clothing.</p>
+                </div>
+                <div class="step">
+                    <img src="{{ url_for('static', filename='images/explore.png') }}" alt="See Results">
+                    <h3>See Results</h3>
+                    <p>View how the outfit looks on you with realistic visualization.</p>
+                </div>
+                <div class="step">
+                    <img src="{{ url_for('static', filename='images/download.png') }}" alt="Save and Share">
+                    <h3>Save & Share</h3>
+                    <p>Download your virtual outfit or share it with friends.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-outfits">
+        <div class="container">
+            <h2>Featured Outfits</h2>
+            <div class="outfits-container">
+                <div class="outfit-item">
+                    <img src="{{ url_for('static', filename='images/M1.jpg') }}" alt="Outfit 1">
+                    <a href="{{ url_for('try_now') }}" class="try-on-btn">Try it on</a>
+                </div>
+                <div class="outfit-item">
+                    <img src="{{ url_for('static', filename='images/M3.webp') }}" alt="Outfit 2">
+                    <a href="{{ url_for('try_now') }}" class="try-on-btn">Try it on</a>
+                </div>
+                <div class="outfit-item">
+                    <img src="{{ url_for('static', filename='images/M1.jpg') }}" alt="Outfit 3">
+                    <a href="{{ url_for('try_now') }}" class="try-on-btn">Try it on</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="container">
+            <h2>What Our Users Are Saying</h2>
+            <div class="testimonials-container">
+                <div class="testimonial-item">
+                    <p>"This app changed the way I shop for clothes! The virtual try-on is incredibly accurate and saves me so much time."</p>
+                    <img src="{{ url_for('static', filename='images/feedback1.jpeg') }}" alt="User 1">
+                </div>
+                <div class="testimonial-item">
+                    <p>"Amazing experience! I was able to try out multiple outfits before buying. The AI technology is truly impressive."</p>
+                    <img src="{{ url_for('static', filename='images/feedback2.jpeg') }}" alt="User 2">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Transform Your Fashion Experience?</h2>
+            <p>Join thousands of users who are already enjoying our virtual try-on technology. It's free, fast, and fun!</p>
+            <a href="{{ url_for('try_now') }}" class="btn btn-secondary">Try It Now</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About Us</h3>
+                    <p>We're revolutionizing the fashion industry with AI-powered virtual try-on technology, making shopping easier and more fun.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="{{ url_for('index') }}">Home</a></li>
+                        <li><a href="{{ url_for('try_now') }}">Try Now</a></li>
+                        <li><a href="{{ url_for('customization') }}">Customization</a></li>
+                        <li><a href="{{ url_for('demo') }}">Demo</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Fashion Street, City</li>
+                        <li><i class="fas fa-envelope"></i> info@smartshoot.com</li>
+                        <li><i class="fas fa-phone"></i> +1 234 567 8900</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 SmartShoot. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

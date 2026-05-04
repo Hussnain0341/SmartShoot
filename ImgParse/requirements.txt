@@ -1,0 +1,6 @@
+tensorflow
+tf-slim
+numpy
+scipy
+pillow
+opencv-python
